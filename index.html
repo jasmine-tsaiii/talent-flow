@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>課前探索表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2f4a3c;
+    --green-deep: #22362c;
+    --green-soft: #5d7a69;
+    --paper: #f3eee2;
+    --card: #fbf8f1;
+    --ink: #26302a;
+    --muted: #6f7a72;
+    --gold: #b08d4f;
+    --gold-soft: #e6d9bd;
+    --line: #ddd4c0;
+    --serif: "Noto Serif TC", "Songti TC", "PMingLiU", "Source Han Serif TC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 120px; }
+
+  /* 頂部進度 */
+  .topbar {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(243, 238, 226, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 720px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 13px; color: var(--muted);
+  }
+  .bar { flex: 1; height: 4px; background: var(--gold-soft); border-radius: 4px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--green); transition: width .35s ease; }
+  .saved { min-width: 5.5em; text-align: right; color: var(--green-soft); }
+
+  /* 封面 */
+  .cover {
+    margin: 28px 0 24px;
+    background: var(--green);
+    color: #f4efe2;
+    border-radius: 6px;
+    padding: 56px 32px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before, .cover::after {
+    content: ""; position: absolute; left: 32px; right: 32px; height: 1px; background: rgba(230, 217, 189, .45);
+  }
+  .cover::before { top: 22px; } .cover::after { bottom: 22px; }
+  .cover .kicker { letter-spacing: .5em; font-size: 12px; color: var(--gold-soft); margin: 0 0 22px; padding-left: .5em; }
+  .cover h1 { font-family: var(--serif); font-weight: 700; font-size: 34px; line-height: 1.45; margin: 0 0 18px; letter-spacing: .06em; }
+  .cover .star { color: var(--gold); font-size: 18px; letter-spacing: 1em; padding-left: 1em; margin: 0 0 18px; }
+  .cover p.sub { margin: 0; font-size: 15px; color: #dfe6dc; }
+
+  h2 {
+    font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.4;
+    color: var(--green-deep); margin: 0 0 6px; letter-spacing: .04em;
+  }
+  .sec-no { font-family: var(--serif); color: var(--gold); font-size: 14px; letter-spacing: .3em; margin: 34px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  .rule { height: 1px; background: var(--line); border: 0; margin: 0 0 22px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 24px 24px 22px;
+    margin: 0 0 16px;
+  }
+  .note-list { margin: 0; padding: 0; list-style: none; }
+  .note-list li { padding: 0 0 12px 22px; position: relative; }
+  .note-list li:last-child { padding-bottom: 0; }
+  .note-list li::before { content: "✦"; position: absolute; left: 0; top: 0; color: var(--gold); font-size: 12px; line-height: 28px; }
+
+  .q-title { font-weight: 600; font-size: 17px; line-height: 1.6; margin: 0 0 4px; color: var(--ink); }
+  .q-title .num { font-family: var(--serif); color: var(--gold); margin-right: 8px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 400; color: var(--green-soft); border: 1px solid var(--line); border-radius: 20px; padding: 0 9px; margin-left: 8px; line-height: 20px; vertical-align: 2px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .q-title + .field, .q-title + .opts, .q-title + .scale-head { margin-top: 12px; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: #fffdf8;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 11px 13px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { resize: vertical; min-height: 96px; display: block; overflow: hidden; }
+  textarea:focus, input[type="text"]:focus { border-color: var(--green-soft); box-shadow: 0 0 0 3px rgba(93, 122, 105, .16); }
+  ::placeholder { color: #a9a596; }
+
+  .part { margin: 0 0 14px; }
+  .part:last-child { margin-bottom: 0; }
+  .part-label { display: block; font-size: 14px; color: var(--green); font-weight: 600; margin: 0 0 6px; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    font: inherit; font-size: 15px; line-height: 1.5;
+    color: var(--ink); background: #fffdf8;
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 7px 15px; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .opt:hover { border-color: var(--green-soft); }
+  .opt.on { background: var(--green); border-color: var(--green); color: #f4efe2; }
+  .opt:disabled { opacity: .4; cursor: not-allowed; }
+  .opt:focus-visible, .btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .sub-field { margin-top: 12px; }
+
+  /* 能量評分 */
+  .scale-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 0 0 4px; padding: 0 96px 0 0; }
+  .scale-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .scale-label { flex: 1; min-width: 0; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fffdf8; color: var(--muted);
+    font: inherit; font-size: 14px; cursor: pointer; padding: 0;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .dot:hover { border-color: var(--green-soft); }
+  .dot.on { background: var(--green); border-color: var(--green); color: #f4efe2; }
+  .dot.na { width: auto; border-radius: 18px; padding: 0 11px; font-size: 13px; margin-left: 6px; }
+  .dot.na.on { background: var(--gold); border-color: var(--gold); }
+
+  /* 導覽 */
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin: 26px 0 0; }
+  .btn {
+    font: inherit; font-size: 16px; cursor: pointer;
+    border-radius: 4px; padding: 12px 26px;
+    border: 1px solid var(--green); background: var(--green); color: #f4efe2;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--green-deep); }
+  .btn.ghost { background: transparent; color: var(--green); }
+  .btn.ghost:hover { background: rgba(47, 74, 60, .07); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); }
+  .btn.gold:hover { background: #9a7a41; }
+  .btn.small { font-size: 14px; padding: 8px 16px; }
+  .spacer { flex: 1; }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fade .3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .missing { margin: 12px 0 0; padding: 0 0 0 20px; color: var(--muted); font-size: 14px; }
+  .done-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  .toast { font-size: 14px; color: var(--green); margin: 12px 0 0; min-height: 1.75em; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .2em; margin: 44px 0 0; }
+  .danger-link { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+
+  .pv, .print-only { display: none; }
+
+  @media (max-width: 560px) {
+    .cover { padding: 46px 22px 40px; }
+    .cover h1 { font-size: 27px; }
+    h2 { font-size: 23px; }
+    .card { padding: 20px 16px 18px; }
+    .scale-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .scale-head { padding: 0; }
+    .dot { width: 38px; height: 38px; }
+    .btn { padding: 12px 20px; }
+  }
+
+  /* 下載 PDF 時的版面 */
+  @media print {
+    @page { margin: 16mm 15mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.65; }
+    .wrap { max-width: none; padding: 0; }
+    .no-print, .topbar, .nav, textarea, input[type="text"], .opts, .dots, .scale-head, .hint, .tag { display: none !important; }
+    .step { display: block !important; animation: none; }
+    .step[data-kind="intro"] .card, .step[data-kind="done"] { display: none !important; }
+    .print-only { display: block; }
+    .print-head { border-bottom: 2px solid #2f4a3c; padding: 0 0 10px; margin: 0 0 6px; }
+    .print-head h1 { font-family: var(--serif); font-size: 20pt; margin: 0 0 4px; color: #22362c; }
+    .print-head p { margin: 0; color: #555; font-size: 10.5pt; }
+    .sec-no { margin-top: 14px; break-after: avoid; }
+    h2 { font-size: 15pt; break-after: avoid; }
+    .lead { display: none; }
+    .rule { margin-bottom: 10px; break-after: avoid; }
+    .card { border: 0; border-bottom: 1px solid #ddd; border-radius: 0; background: none; padding: 10px 0; margin: 0; }
+    .q-title { font-size: 11.5pt; margin-bottom: 4px; break-after: avoid; }
+    .part { margin-bottom: 6px; }
+    .part-label { font-size: 10.5pt; margin-bottom: 0; break-after: avoid; }
+    .pv { display: block; white-space: pre-wrap; word-break: break-word; color: #111; padding-left: 1em; border-left: 2px solid #e6d9bd; orphans: 2; widows: 2; }
+    .pv.empty { color: #999; }
+    .scale-row { display: flex; padding: 3px 0; border: 0; gap: 10px; }
+    .scale-row .pv { border: 0; padding: 0; white-space: nowrap; }
+    .sub-field { margin-top: 4px; }
+    .foot { margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="topbar-inner">
+    <span id="stepLabel">開始</span>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="saved" id="savedLabel"></span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="print-only print-head">
+    <h1>課前探索表</h1>
+    <p id="printMeta"></p>
+  </div>
+  <main id="app"></main>
+  <p class="foot">jas.soulcareer</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'jas-prework-v1';
+  var EMPTY = '（未填）';
+
+  /* ---------- 題目 ---------- */
+  var SECTIONS = [
+    { id: 'intro', kind: 'intro', label: '開始' },
+
+    { id: 'now', no: '第一部分', title: '現在的你', label: '現在的你',
+      lead: '先讓我知道你現在站在哪裡。這一區幾乎都是點選，很快。',
+      items: [
+        { id: 'now_status', type: 'radio', q: '你目前的工作狀態是？',
+          options: ['全職上班', '兼職或接案', '全職經營自己的事業', '正在轉換中', '其他'] },
+        { id: 'now_hours', type: 'radio', q: '每週實際能放在「自己的事業」上的時間大約是？',
+          hint: '請填現在真的拿得出來的時間，不是理想值。',
+          options: ['少於 5 小時', '5–10 小時', '10–20 小時', '20–30 小時', '30 小時以上'] },
+        { id: 'now_paid', type: 'radio', q: '目前有沒有人付錢請你做事？',
+          hint: '正職薪水不算。',
+          options: ['還沒有', '有，偶爾', '有，算穩定'],
+          sub: { id: 'now_paid_what', label: '如果有，他們付錢請你做什麼？', optional: true } },
+        { id: 'now_income', type: 'check', q: '你現在的收入來自哪些地方？', hint: '可以複選。',
+          options: ['正職薪水', '一對一服務', '課程或工作坊', '團體或社群', '實體或數位商品', '還沒有收入', '其他'] },
+        { id: 'now_stuck', type: 'check', max: 3, q: '現在最卡你的是什麼？', hint: '最多選 3 個。',
+          options: ['不知道要做什麼方向', '想做的太多，選不出來', '不知道要服務誰', '不知道怎麼定價', '不敢開口賣', '有在做，但做得很累', '時間不夠', '沒有人知道我在做什麼'],
+          sub: { id: 'now_stuck_more', label: '想多說一點的話，寫在這裡', optional: true } }
+      ] },
+
+    { id: 'story', no: '第二部分', title: '你的故事', label: '你的故事',
+      lead: '這一區需要你慢慢寫。請寫真的發生過的事，尤其是「你當時做了什麼」。不用寫得漂亮，條列也可以。',
+      items: [
+        { id: 'st1', type: 'story', q: '有沒有人因為你，後來變得不一樣？請寫印象最深的一次。',
+          parts: [
+            { id: 'st1_a', label: '他原本是什麼狀況？' },
+            { id: 'st1_b', label: '你當時實際做了什麼、說了什麼？' },
+            { id: 'st1_c', label: '後來他有什麼改變？' }
+          ] },
+        { id: 'st2', type: 'story', q: '一件你靠自己做成、到現在想起來還是有成就感的事。',
+          hint: '大小都可以，工作或生活都算。',
+          parts: [
+            { id: 'st2_a', label: '那是一件什麼事？' },
+            { id: 'st2_b', label: '過程中你是怎麼做的？' },
+            { id: 'st2_c', label: '最後的結果是什麼？' }
+          ] },
+        { id: 'st3', type: 'story', optional: true, q: '一段你走出來的低潮。',
+          hint: '這一題可以跳過，或只寫你願意寫的部分，其他留到諮詢時再聊。',
+          parts: [
+            { id: 'st3_a', label: '那段時間發生了什麼？', optional: true },
+            { id: 'st3_b', label: '你是怎麼走出來的？', optional: true },
+            { id: 'st3_c', label: '這段經驗讓你現在特別懂哪一種人？', optional: true }
+          ] },
+        { id: 'st4', type: 'story', q: '別人眼中的你。',
+          parts: [
+            { id: 'st4_a', label: '別人最常來找你幫什麼忙？' },
+            { id: 'st4_b', label: '哪一件事你覺得「這沒什麼啊」，別人卻覺得你很厲害？' }
+          ] },
+        { id: 'st5', type: 'area', q: '有沒有哪件事你做得到、也做得不錯，但其實不想再做了？為什麼？',
+          hint: '這題很重要。「會做」和「做起來順」是兩件事。' }
+      ] },
+
+    { id: 'energy', no: '第三部分', title: '能量地圖', label: '能量地圖',
+      lead: '下面每一件事，憑直覺選：做完之後你是被掏空，還是更有精神？沒做過就選「沒做過」。',
+      items: [
+        { id: 'en', type: 'scale', q: '做完這件事之後，你的狀態是？',
+          rows: [
+            { id: 'en_1on1', label: '一對一深度談話' },
+            { id: 'en_group', label: '帶一群人（團體、工作坊）' },
+            { id: 'en_stage', label: '上台分享或演講' },
+            { id: 'en_write', label: '寫文章、寫貼文' },
+            { id: 'en_video', label: '拍影片、對鏡頭說話' },
+            { id: 'en_design', label: '設計課程或流程' },
+            { id: 'en_system', label: '整理資料、建立制度' },
+            { id: 'en_lead', label: '帶團隊、分配工作' },
+            { id: 'en_pitch', label: '向不認識的人介紹自己的服務' },
+            { id: 'en_price', label: '談價格、收款' },
+            { id: 'en_long', label: '長期陪伴同一個人' },
+            { id: 'en_admin', label: '回訊息、處理瑣事' },
+            { id: 'en_learn', label: '學新東西、做研究' }
+          ] },
+        { id: 'en_flow', type: 'area', rows: 2, q: '有沒有哪件事，你做到會忘記時間？',
+          hint: '上面沒列到的也可以寫。' }
+      ] },
+
+    { id: 'life', no: '第四部分', title: '理想的生活', label: '理想的生活',
+      lead: '先知道你想怎麼過日子，才知道事業要長成什麼樣子。',
+      items: [
+        { id: 'lf_days', type: 'radio', q: '一週你想工作幾天？',
+          options: ['3 天以下', '4 天', '5 天', '不固定，看狀態'] },
+        { id: 'lf_time', type: 'check', q: '一天之中，你狀態最好的時段是？', hint: '可以複選。',
+          options: ['清晨', '上午', '下午', '晚上', '深夜'] },
+        { id: 'lf_form', type: 'radio', q: '你比較想用什麼方式服務人？',
+          options: ['多半一對一', '多半小團體', '多半一對多（課程、內容）', '混合都可以'] },
+        { id: 'lf_place', type: 'radio', q: '線上還是實體？',
+          options: ['幾乎都線上', '幾乎都實體', '都可以'] },
+        { id: 'lf_social', type: 'radio', q: '多少人際互動會讓你覺得剛好？',
+          options: ['少而深', '適中', '喜歡熱鬧、常常見人'] },
+        { id: 'lf_income', type: 'radio', q: '收入的節奏，你比較想要哪一種？',
+          options: ['每個月穩定', '有高峰也有淡季，可以接受', '現階段先不在意'] },
+        { id: 'lf_target', type: 'radio', q: '一年後，你希望這份事業每個月帶來多少收入？',
+          options: ['還沒想過', '3 萬以下', '3–6 萬', '6–10 萬', '10–20 萬', '20 萬以上'] },
+        { id: 'lf_keep', type: 'check', max: 3, q: '生活裡哪些事絕對不能被犧牲？', hint: '最多選 3 個。',
+          options: ['睡眠', '陪家人', '伴侶關係', '獨處的時間', '運動與身體', '旅行', '學習', '朋友'] },
+        { id: 'lf_week', type: 'area', rows: 2, q: '如果某一週過得很好，你會怎麼形容那一週？',
+          hint: '用一句你自己的話就好。' }
+      ] },
+
+    { id: 'no', no: '第五部分', title: '我不要的', label: '我不要的',
+      lead: '知道不要什麼，跟知道要什麼一樣重要。請誠實勾，不用顧慮「這樣是不是不夠努力」。',
+      items: [
+        { id: 'no_list', type: 'check', q: '下面哪些是你不願意做的？', hint: '可以複選，不限數量。',
+          options: ['隨時回訊息', '晚上或假日工作', '露臉拍影片', '開直播', '主動私訊不認識的人', '一次面對很多人', '陪伴同一個人卻沒有結束時間', '用折扣或限時催人買', '每天都要發文', '所有事都自己一個人做', '帶團隊、管人', '出差或到處跑'],
+          sub: { id: 'no_more', label: '還有什麼是你一想到就覺得累的？', optional: true } },
+        { id: 'no_money', type: 'radio', q: '要開口談價格的時候，你通常是什麼感覺？',
+          options: ['很自在', '有點彆扭，但講得出口', '會忍不住想降價或多送', '能避就避', '還沒有開過價'] }
+      ] },
+
+    { id: 'who', no: '第六部分', title: '你想幫誰', label: '你想幫誰',
+      lead: '最後幾題。寫短短的就可以。',
+      items: [
+        { id: 'who_one', type: 'area', q: '如果只能幫一種人，你最想幫誰？他現在是什麼狀態？' },
+        { id: 'who_care', type: 'area', rows: 2, optional: true, q: '看到哪一種人的處境，你會特別放不下？' },
+        { id: 'who_want', type: 'area', q: '這次定位，你最希望帶走什麼？' },
+        { id: 'who_else', type: 'area', rows: 2, optional: true, q: '還有什麼想先讓我知道的？' }
+      ] },
+
+    { id: 'done', kind: 'done', label: '完成' }
+  ];
+
+  /* ---------- 儲存 ---------- */
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var storageOk = true;
+  var saveTimer = null;
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); storageOk = true; }
+    catch (e) { storageOk = false; }
+    var label = document.getElementById('savedLabel');
+    label.textContent = storageOk ? '已自動儲存' : '無法儲存';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { if (storageOk) label.textContent = ''; }, 1800);
+  }
+
+  /* ---------- 小工具 ---------- */
+  function el(tag, attrs, kids) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') node.className = attrs[k];
+      else if (k === 'text') node.textContent = attrs[k];
+      else if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+      else node.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+  function setPv(pv, text) {
+    var has = !!(text && String(text).trim());
+    pv.textContent = has ? text : EMPTY;
+    pv.className = 'pv' + (has ? '' : ' empty');
+  }
+  function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+  var growers = [];
+
+  /* ---------- 題型 ---------- */
+  function textField(id, opts) {
+    opts = opts || {};
+    var pv = el('div', { class: 'pv' });
+    var input;
+    if (opts.single) {
+      input = el('input', { type: 'text', id: id, autocomplete: 'off', placeholder: opts.placeholder || '' });
+    } else {
+      input = el('textarea', { id: id, rows: String(opts.rows || 3), placeholder: opts.placeholder || '' });
+      growers.push(input);
+    }
+    input.value = state[id] || '';
+    setPv(pv, input.value);
+    input.addEventListener('input', function () {
+      state[id] = input.value;
+      setPv(pv, input.value);
+      if (!opts.single) autoGrow(input);
+      save();
+    });
+    return el('div', { class: 'field' }, [input, pv]);
+  }
+
+  function subField(sub) {
+    return el('div', { class: 'sub-field part' }, [
+      el('label', { class: 'part-label', for: sub.id, text: sub.label }),
+      textField(sub.id, { rows: 2 })
+    ]);
+  }
+
+  function choiceField(item) {
+    var multi = item.type === 'check';
+    var pv = el('div', { class: 'pv' });
+    var box = el('div', { class: 'opts', role: multi ? 'group' : 'radiogroup' });
+    var buttons = [];
+    function current() { return multi ? (Array.isArray(state[item.id]) ? state[item.id] : []) : (state[item.id] || ''); }
+    function refresh() {
+      var cur = current();
+      var full = multi && item.max && cur.length >= item.max;
+      buttons.forEach(function (b) {
+        var on = multi ? cur.indexOf(b.dataset.v) > -1 : cur === b.dataset.v;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.disabled = !!(full && !on);
+      });
+      setPv(pv, multi ? cur.join('、') : cur);
+    }
+    item.options.forEach(function (o) {
+      var b = el('button', { type: 'button', class: 'opt', text: o });
+      b.dataset.v = o;
+      b.addEventListener('click', function () {
+        if (multi) {
+          var cur = current().slice();
+          var i = cur.indexOf(o);
+          if (i > -1) cur.splice(i, 1); else cur.push(o);
+          state[item.id] = cur;
+        } else {
+          state[item.id] = state[item.id] === o ? '' : o;
+        }
+        refresh(); save();
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+    refresh();
+    return [box, pv];
+  }
+
+  function scaleField(item) {
+    var out = [el('div', { class: 'scale-head' }, [el('span', { text: '1　很耗' }), el('span', { text: '5　更有精神' })])];
+    item.rows.forEach(function (row) {
+      var pv = el('span', { class: 'pv' });
+      var dots = el('div', { class: 'dots', role: 'radiogroup', 'aria-label': row.label });
+      var btns = [];
+      function refresh() {
+        var v = state[row.id] || '';
+        btns.forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); });
+        setPv(pv, v === 'na' ? '沒做過' : (v ? v + ' ／ 5' : ''));
+      }
+      ['1', '2', '3', '4', '5', 'na'].forEach(function (v) {
+        var b = el('button', { type: 'button', class: 'dot' + (v === 'na' ? ' na' : ''), text: v === 'na' ? '沒做過' : v });
+        b.dataset.v = v;
+        b.addEventListener('click', function () { state[row.id] = state[row.id] === v ? '' : v; refresh(); save(); });
+        btns.push(b); dots.appendChild(b);
+      });
+      refresh();
+      out.push(el('div', { class: 'scale-row' }, [el('span', { class: 'scale-label', text: row.label }), dots, pv]));
+    });
+    return out;
+  }
+
+  function renderItem(item, n) {
+    var title = el('p', { class: 'q-title' }, [el('span', { class: 'num', text: String(n).padStart(2, '0') }), document.createTextNode(item.q)]);
+    if (item.optional) title.appendChild(el('span', { class: 'tag', text: '選填' }));
+    var kids = [title];
+    if (item.hint) kids.push(el('p', { class: 'hint', text: item.hint }));
+    if (item.type === 'area') kids.push(textField(item.id, { rows: item.rows }));
+    else if (item.type === 'story') item.parts.forEach(function (p) {
+      kids.push(el('div', { class: 'part' }, [el('label', { class: 'part-label', for: p.id, text: p.label }), textField(p.id, { rows: 3 })]));
+    });
+    else if (item.type === 'radio' || item.type === 'check') kids = kids.concat(choiceField(item));
+    else if (item.type === 'scale') kids = kids.concat(scaleField(item));
+    if (item.sub) kids.push(subField(item.sub));
+    return el('section', { class: 'card q' }, kids);
+  }
+
+  /* ---------- 未填檢查 ---------- */
+  function filled(id) { var v = state[id]; return Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()); }
+  function missingList() {
+    var out = [];
+    SECTIONS.forEach(function (sec) {
+      (sec.items || []).forEach(function (item) {
+        if (item.optional) return;
+        var ok;
+        if (item.type === 'story') ok = item.parts.every(function (p) { return p.optional || filled(p.id); });
+        else if (item.type === 'scale') ok = item.rows.every(function (r) { return filled(r.id); });
+        else ok = filled(item.id);
+        if (!ok) out.push(sec.title + '｜' + item.q);
+      });
+    });
+    return out;
+  }
+
+  /* ---------- 文字版 ---------- */
+  function plainText() {
+    var lines = ['課前探索表', '稱呼：' + (state.name || EMPTY), '填寫日期：' + today(), ''];
+    SECTIONS.forEach(function (sec) {
+      if (!sec.items) return;
+      lines.push('【' + sec.title + '】');
+      sec.items.forEach(function (item) {
+        lines.push('■ ' + item.q);
+        if (item.type === 'story') item.parts.forEach(function (p) { lines.push('　' + p.label); lines.push('　→ ' + (state[p.id] || EMPTY)); });
+        else if (item.type === 'scale') item.rows.forEach(function (r) { var v = state[r.id]; lines.push('　' + r.label + '：' + (v === 'na' ? '沒做過' : (v || EMPTY))); });
+        else if (item.type === 'check') lines.push('　→ ' + ((state[item.id] || []).join('、') || EMPTY));
+        else lines.push('　→ ' + (state[item.id] || EMPTY));
+        if (item.sub) { lines.push('　' + item.sub.label); lines.push('　→ ' + (state[item.sub.id] || EMPTY)); }
+        lines.push('');
+      });
+    });
+    return lines.join('\n');
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  /* ---------- 畫面 ---------- */
+  var app = document.getElementById('app');
+  var steps = [];
+  var current = 0;
+  var missingBox, toast;
+
+  function navRow(i) {
+    var kids = [];
+    if (i > 0) kids.push(el('button', { type: 'button', class: 'btn ghost', text: '上一步', onclick: function () { go(i - 1); } }));
+    kids.push(el('span', { class: 'spacer' }));
+    if (i < SECTIONS.length - 1) kids.push(el('button', { type: 'button', class: 'btn', text: i === 0 ? '開始填寫' : (i === SECTIONS.length - 2 ? '完成，去下載' : '下一步'), onclick: function () { go(i + 1); } }));
+    return el('div', { class: 'nav no-print' }, kids);
+  }
+
+  function renderIntro(i) {
+    var cover = el('div', { class: 'cover no-print' }, [
+      el('p', { class: 'kicker', text: '課前探索表' }),
+      el('h1', { text: '找到你的天賦順流點' }),
+      el('p', { class: 'star', text: '✦✦✦' }),
+      el('p', { class: 'sub', text: '在我們見面之前，先和自己聊一聊' })
+    ]);
+    var notes = el('section', { class: 'card' }, [
+      el('ul', { class: 'note-list' }, [
+        el('li', { text: '大約需要 30 到 40 分鐘。沒有標準答案，越真實越好。' }),
+        el('li', { text: '你寫的內容會自動存在這台裝置的這個瀏覽器裡，可以分幾次寫。請用同一台裝置、同一個瀏覽器回來，並且不要使用無痕模式。' }),
+        el('li', { text: '請用 Safari 或 Chrome 開啟。如果是從 LINE 點開的，請選「用瀏覽器開啟」。' }),
+        el('li', { text: '標示「選填」的題目可以跳過，諮詢時再聊也沒關係。' }),
+        el('li', { text: '寫完後，在最後一頁下載 PDF 傳給我。內容不會自動送出，只有你自己傳出去的那一份我才看得到。' })
+      ])
+    ]);
+    var name = el('section', { class: 'card' }, [
+      el('p', { class: 'q-title' }, [document.createTextNode('我該怎麼稱呼你？')]),
+      textField('name', { single: true, placeholder: '你的名字或暱稱' })
+    ]);
+    return el('div', { class: 'step', 'data-kind': 'intro' }, [cover, notes, name, navRow(i)]);
+  }
+
+  function renderDone(i) {
+    missingBox = el('div');
+    toast = el('p', { class: 'toast', role: 'status' });
+    var card = el('section', { class: 'card' }, [
+      el('p', { class: 'q-title' }, [document.createTextNode('最後一步：下載 PDF 傳給我')]),
+      el('p', { class: 'hint', text: '按下「下載 PDF」後會跳出列印視窗。電腦請在「印表機／目的地」選「另存為 PDF」；iPhone 請在預覽畫面按右上角的分享，選「儲存到檔案」；Android 請選「儲存為 PDF」。' }),
+      missingBox,
+      el('div', { class: 'done-actions' }, [
+        el('button', { type: 'button', class: 'btn gold', text: '下載 PDF', onclick: doPrint }),
+        el('button', { type: 'button', class: 'btn ghost', text: '複製文字版', onclick: doCopy })
+      ]),
+      toast,
+      el('p', { class: 'hint', text: '如果 PDF 存不起來，可以按「複製文字版」，把內容直接貼給我。' })
+    ]);
+    var clear = el('p', { class: 'hint' }, [
+      el('button', { type: 'button', class: 'danger-link', text: '清除這台裝置上儲存的所有回答', onclick: doClear })
+    ]);
+    return el('div', { class: 'step no-print', 'data-kind': 'done' }, [
+      el('p', { class: 'sec-no', text: '完成' }),
+      el('h2', { text: '謝謝你願意寫下這些' }),
+      el('p', { class: 'lead', text: '這些內容會成為我們兩次諮詢的起點。' }),
+      el('hr', { class: 'rule' }),
+      card, clear, navRow(i)
+    ]);
+  }
+
+  function renderSection(sec, i) {
+    var kids = [
+      el('p', { class: 'sec-no', text: sec.no }),
+      el('h2', { text: sec.title }),
+      el('p', { class: 'lead', text: sec.lead }),
+      el('hr', { class: 'rule' })
+    ];
+    sec.items.forEach(function (item, n) { kids.push(renderItem(item, n + 1)); });
+    kids.push(navRow(i));
+    return el('div', { class: 'step', 'data-kind': 'section' }, kids);
+  }
+
+  function updateMissing() {
+    if (!missingBox) return;
+    missingBox.textContent = '';
+    var miss = missingList();
+    if (!miss.length) { missingBox.appendChild(el('p', { class: 'hint', text: '所有必填題都寫好了。' })); return; }
+    missingBox.appendChild(el('p', { class: 'hint', text: '還有 ' + miss.length + ' 題沒寫完。你可以回去補，也可以先下載：' }));
+    var ul = el('ul', { class: 'missing' });
+    miss.forEach(function (m) { ul.appendChild(el('li', { text: m })); });
+    missingBox.appendChild(ul);
+  }
+
+  function go(i) {
+    current = Math.max(0, Math.min(SECTIONS.length - 1, i));
+    steps.forEach(function (s, n) { s.classList.toggle('active', n === current); });
+    document.getElementById('stepLabel').textContent = SECTIONS[current].label + (current > 0 && current < SECTIONS.length - 1 ? '　' + current + ' ／ ' + (SECTIONS.length - 2) : '');
+    document.getElementById('barFill').style.width = (current / (SECTIONS.length - 1) * 100) + '%';
+    state._step = current;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (SECTIONS[current].kind === 'done') updateMissing();
+    growers.forEach(autoGrow);
+    window.scrollTo(0, 0);
+  }
+
+  function preparePrint() {
+    document.getElementById('printMeta').textContent = '稱呼：' + (state.name || EMPTY) + '　｜　填寫日期：' + today();
+    document.title = '課前探索表_' + (state.name ? String(state.name).trim() + '_' : '') + today();
+  }
+  function doPrint() { preparePrint(); window.print(); }
+  function doCopy() {
+    var text = plainText();
+    function ok() { toast.textContent = '已複製，可以直接貼到訊息裡。'; }
+    function fallback() {
+      var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { toast.textContent = '複製失敗，請改用下載 PDF。'; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  }
+  function doClear() {
+    if (!window.confirm('確定要清除這台裝置上的所有回答嗎？清除後無法復原。')) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    window.location.reload();
+  }
+
+  SECTIONS.forEach(function (sec, i) {
+    var node = sec.kind === 'intro' ? renderIntro(i) : sec.kind === 'done' ? renderDone(i) : renderSection(sec, i);
+    steps.push(node); app.appendChild(node);
+  });
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', function () { document.title = '課前探索表'; });
+  go(typeof state._step === 'number' ? state._step : 0);
+})();
+</script>
+</body>
+</html>
